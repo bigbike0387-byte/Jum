@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>สำรองและกู้คืนข้อมูล - ระบบสั่งอาหาร</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .backup-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .backup-card {
+            background: var(--card-bg);
+            border-radius: var(--radius-md);
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+        }
+
+        .backup-card h2 {
+            margin-bottom: 20px;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .backup-option {
+            background: #f8f9fa;
+            border-radius: var(--radius-md);
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .backup-option h3 {
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        .backup-option p {
+            color: var(--text-secondary);
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+        }
+
+        .file-input-wrapper input[type=file] {
+            position: absolute;
+            left: -9999px;
+        }
+
+        .file-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            background: var(--primary-color);
+            color: white;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .file-label:hover {
+            background: var(--primary-dark);
+        }
+
+        .backup-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .backup-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: white;
+            border-radius: var(--radius-sm);
+            margin-bottom: 10px;
+            border: 1px solid var(--border-color);
+        }
+
+        .backup-info {
+            flex: 1;
+        }
+
+        .backup-time {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .backup-size {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .backup-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .danger-zone {
+            border-left-color: var(--danger-color);
+            background: #fff5f5;
+        }
+
+        .danger-zone h3 {
+            color: var(--danger-color);
+        }
+
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: #e8f5e9;
+            color: #2e7d32;
+            border-radius: 20px;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .status-indicator.active::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: #4caf50;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary-color);
+            transition: width 0.3s;
+        }
+    </style>
+</head>
+<body class="auth-page">
+    <div class="auth-container" style="max-width: 900px;">
+        <div class="auth-box" style="max-width: 100%;">
+            <div class="logo-section">
+                <div class="logo-icon">💾</div>
+                <h1>สำรองและกู้คืนข้อมูล</h1>
+                <p class="subtitle">ป้องกันการสูญหายของข้อมูลระบบ</p>
+            </div>
+
+            <div class="status-indicator active">
+                🔄 ระบบสำรองอัตโนมัติกำลังทำงาน
+            </div>
+
+            <div class="backup-container">
+                <!-- ส่งออกข้อมูล -->
+                <div class="backup-card">
+                    <h2>📤 ส่งออกข้อมูล</h2>
+
+                    <div class="backup-option">
+                        <h3>สร้างไฟล์สำรอง</h3>
+                        <p>ส่งออกข้อมูลทั้งหมดเป็นไฟล์ JSON เก็บไว้ในเครื่อง สามารถนำไปกู้คืนได้ภายหลัง</p>
+                        <button class="btn btn-primary" onclick="exportDataToFile()">
+                            💾 ดาวน์โหลดไฟล์สำรอง
+                        </button>
+                    </div>
+
+                    <div class="backup-option">
+                        <h3>สร้างไฟล์ซิงค์</h3>
+                        <p>สร้างไฟล์สำหรับโอนย้ายข้อมูลไปยังเครื่องอื่น หรือผสานข้อมูลจากหลายเครื่อง</p>
+                        <button class="btn btn-secondary" onclick="createSyncFile()">
+                            🔄 สร้างไฟล์ซิงค์
+                        </button>
+                    </div>
+                </div>
+
+                <!-- นำเข้าข้อมูล -->
+                <div class="backup-card">
+                    <h2>📥 นำเข้าข้อมูล</h2>
+
+                    <div class="backup-option">
+                        <h3>กู้คืนจากไฟล์สำรอง</h3>
+                        <p>เลือกไฟล์สำรอง (.json) เพื่อกู้คืนข้อมูลทั้งหมด ข้อมูลปัจจุบันจะถูกแทนที่</p>
+                        <div class="file-input-wrapper">
+                            <input type="file" id="restoreFile" accept=".json" onchange="handleRestoreFile(this)">
+                            <label for="restoreFile" class="file-label">
+                                📁 เลือกไฟล์สำรอง
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="backup-option">
+                        <h3>ซิงค์ข้อมูลจากไฟล์</h3>
+                        <p>นำเข้าไฟล์ซิงค์เพื่อผสานข้อมูลกับระบบปัจจุบัน (ไม่ลบข้อมูลเดิม)</p>
+                        <div class="file-input-wrapper">
+                            <input type="file" id="syncFile" accept=".json" onchange="handleSyncFile(this)">
+                            <label for="syncFile" class="file-label" style="background: var(--secondary-color); color: #333;">
+                                🔄 เลือกไฟล์ซิงค์
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- สำรับในเครื่อง -->
+                <div class="backup-card">
+                    <h2>💽 สำรองในเครื่อง</h2>
+                    <p style="margin-bottom: 15px; color: var(--text-secondary);">
+                        ระบบสร้างสำรองอัตโนมัติทุก 5 นาที เก็บไว้สูงสุด 10 รายการ
+                    </p>
+                    <div class="backup-list" id="localBackupList">
+                        <div class="empty-state">
+                            <p>กำลังโหลดรายการสำรอง...</p>
+                        </div>
+                    </div>
+                    <button class="btn btn-secondary btn-full" style="margin-top: 15px;" onclick="performBackup()">
+                        🔄 สำรองตอนนี้
+                    </button>
+                </div>
+
+                <!-- Danger Zone -->
+                <div class="backup-card">
+                    <div class="backup-option danger-zone">
+                        <h3>⚠️ โซนอันตราย</h3>
+                        <p>การดำเนินการต่อไปนี้อาจทำให้ข้อมูลสูญหาย</p>
+                        <div style="display: flex; gap: 10px; margin-top: 15px;">
+                            <button class="btn btn-warning" onclick="resetData('orders')">
+                                🗑️ ล้างออเดอร์
+                            </button>
+                            <button class="btn btn-danger" onclick="resetData('all')">
+                                ⚠️ ล้างทั้งหมด
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="auth-links" style="margin-top: 30px;">
+                <a href="owner.html">← กลับไปหน้าจัดการร้าน</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/db.js"></script>
+    <script>
+        // โหลดรายการสำรับในเครื่อง
+        document.addEventListener('DOMContentLoaded', function() {
+            renderLocalBackups();
+        });
+
+        function renderLocalBackups() {
+            const backups = getAllBackups();
+            const container = document.getElementById('localBackupList');
+
+            if (backups.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">💾</div>
+                        <h3>ยังไม่มีสำรับในเครื่อง</h3>
+                        <p>ระบบจะสร้างสำรับอัตโนมัติเมื่อคุณใช้งาน</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = backups.reverse().map(backup => {
+                const date = new Date(backup.timestamp);
+                const size = JSON.stringify(backup).length;
+                const sizeKB = (size / 1024).toFixed(1);
+
+                return `
+                    <div class="backup-item">
+                        <div class="backup-info">
+                            <div class="backup-time">${date.toLocaleString('th-TH')}</div>
+                            <div class="backup-size">ขนาด: ${sizeKB} KB</div>
+                        </div>
+                        <div class="backup-actions">
+                            <button class="btn btn-sm btn-primary" onclick="restoreFromBackupKey('${backup.key}')">
+                                ↩️ กู้คืน
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function restoreFromBackupKey(key) {
+            if (!confirm('คุณแน่ใจหรือไม่ที่จะกู้คืนข้อมูลจากสำรับนี้?')) {
+                return;
+            }
+
+            try {
+                const data = JSON.parse(localStorage.getItem(key));
+                if (data && data.data) {
+                    restoreData(data.data);
+                    showToast('✅ กู้คืนข้อมูลสำเร็จ! กำลังรีเฟรช...', 'success');
+                    setTimeout(() => location.reload(), 1500);
+                }
+            } catch (e) {
+                showToast('❌ ไม่สามารถกู้คืนข้อมูลได้', 'error');
+            }
+        }
+
+        function handleRestoreFile(input) {
+            const file = input.files[0];
+            if (file) {
+                importDataFromFile(file);
+            }
+            input.value = ''; // Reset input
+        }
+
+        function handleSyncFile(input) {
+            const file = input.files[0];
+            if (file) {
+                importSyncFile(file);
+            }
+            input.value = ''; // Reset input
+        }
+
+        function resetData(type) {
+            const messages = {
+                'orders': 'คุณแน่ใจหรือไม่ที่จะล้างข้อมูลออเดอร์ทั้งหมด?',
+                'all': '⚠️ คุณแน่ใจหรือไม่ที่จะล้างข้อมูลทั้งหมด?\nการกระทำนี้ไม่สามารถย้อนกลับได้!'
+            };
+
+            if (!confirm(messages[type])) {
+                return;
+            }
+
+            // สำรองก่อนล้าง
+            performBackup();
+
+            if (type === 'all') {
+                localStorage.clear();
+                showToast('🗑️ ล้างข้อมูลทั้งหมดแล้ว กำลังรีเฟรช...', 'success');
+            } else if (type === 'orders') {
+                localStorage.removeItem('orders');
+                localStorage.removeItem('salesReports');
+                showToast('🗑️ ล้างข้อมูลออเดอร์แล้ว', 'success');
+            }
+
+            setTimeout(() => location.reload(), 1500);
+        }
+
+        // อัปเดตรายการสำรับทุก 10 วินาที
+        setInterval(renderLocalBackups, 10000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบสั่งอาหาร QR Code - ยินดีต้อนรับ</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .landing-page {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            text-align: center;
+            color: white;
+        }
+
+        .landing-logo {
+            font-size: 100px;
+            margin-bottom: 20px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .landing-title {
+            font-size: 48px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .landing-subtitle {
+            font-size: 20px;
+            opacity: 0.9;
+            margin-bottom: 40px;
+        }
+
+        .landing-buttons {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .landing-btn {
+            padding: 16px 40px;
+            font-size: 18px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .landing-btn.primary {
+            background: #FFC107;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .landing-btn.primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(255, 193, 7, 0.4);
+        }
+
+        .landing-btn.secondary {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 2px solid white;
+        }
+
+        .landing-btn.secondary:hover {
+            background: white;
+            color: #667eea;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            max-width: 1000px;
+            margin-top: 60px;
+            width: 100%;
+        }
+
+        .feature-card {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 16px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .feature-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .feature-title {
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+
+        .feature-desc {
+            opacity: 0.8;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .version {
+            position: absolute;
+            bottom: 20px;
+            opacity: 0.6;
+            font-size: 12px;
+        }
+
+        @media (max-width: 768px) {
+            .landing-title {
+                font-size: 32px;
+            }
+
+            .landing-subtitle {
+                font-size: 16px;
+            }
+
+            .landing-logo {
+                font-size: 64px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="landing-page">
+        <div class="landing-logo">🍽️</div>
+        <h1 class="landing-title">ระบบสั่งอาหาร QR Code</h1>
+        <p class="landing-subtitle">QR Code Ordering System for Restaurants</p>
+
+        <div class="landing-buttons">
+            <a href="login.html" class="landing-btn primary">
+                🚀 เข้าสู่ระบบ
+            </a>
+            <a href="register.html" class="landing-btn secondary">
+                📝 สมัครสมาชิก
+            </a>
+        </div>
+
+        <div class="features">
+            <div class="feature-card">
+                <div class="feature-icon">📱</div>
+                <h3 class="feature-title">สั่งผ่าน QR Code</h3>
+                <p class="feature-desc">ลูกค้าสแกน QR Code ที่โต๊ะเพื่อเข้าสู่หน้าสั่งอาหารทันที ไม่ต้องรอพนักงาน</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">👨‍🍳</div>
+                <h3 class="feature-title">จัดการออเดอร์</h3>
+                <p class="feature-desc">พนักงานครัวดูออเดอร์แบบเรียลไทม์ อัปเดตสถานะอาหารได้ทันที</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h3 class="feature-title">รายงานยอดขาย</h3>
+                <p class="feature-desc">เจ้าของร้านดูยอดขาย จัดการเมนู และสร้าง QR Code ได้เอง</p>
+            </div>
+        </div>
+
+        <div class="version">
+            Version 1.0 | มัธยมศึกษาปีที่ 3
+        </div>
+    </div>
+</body>
+</html>

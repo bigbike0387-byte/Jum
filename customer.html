@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>สั่งอาหาร - ระบบสั่งอาหาร QR Code</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .customer-layout {
+            display: flex;
+            gap: 30px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .menu-section {
+            flex: 1;
+        }
+
+        .category-filter {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding: 10px 0;
+            margin-bottom: 20px;
+        }
+
+        .category-btn {
+            padding: 10px 20px;
+            border: 2px solid var(--border-color);
+            background: white;
+            border-radius: 25px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .category-btn:hover,
+        .category-btn.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .table-info {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            padding: 20px;
+            border-radius: var(--radius-md);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .table-info h2 {
+            margin: 0;
+            font-size: 24px;
+        }
+
+        .table-number {
+            font-size: 48px;
+            font-weight: 700;
+            opacity: 0.9;
+        }
+
+        .cart-sidebar {
+            width: 380px;
+            position: sticky;
+            top: 30px;
+            height: fit-content;
+        }
+
+        .staff-call-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--secondary-color);
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            transition: all 0.3s;
+            z-index: 100;
+        }
+
+        .staff-call-btn:hover {
+            transform: scale(1.1);
+            background: var(--secondary-dark);
+        }
+
+        .note-input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .my-orders-section {
+            margin-top: 40px;
+        }
+
+        @media (max-width: 1024px) {
+            .customer-layout {
+                flex-direction: column;
+            }
+
+            .cart-sidebar {
+                width: 100%;
+                position: relative;
+                top: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>🍽️ ระบบสั่งอาหาร</h2>
+            </div>
+            <div class="user-info">
+                <div class="user-avatar">👤</div>
+                <div class="user-name" id="sidebarUserName">ลูกค้า</div>
+                <span class="user-role" id="sidebarUserRole">Customer</span>
+            </div>
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" onclick="showSection('menu')">
+                    📋 เมนูอาหาร
+                </a>
+                <a href="#" class="nav-item" onclick="showSection('orders')">
+                    📦 ออเดอร์ของฉัน
+                </a>
+                <a href="#" class="nav-item" onclick="showSection('chat')">
+                    💬 แชทกับครัว
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <button class="btn btn-danger btn-full" id="logoutBtn">🚪 ออกจากระบบ</button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- ข้อมูลโต๊ะ -->
+            <div class="table-info">
+                <div>
+                    <h2>🪑 โต๊ะของคุณ</h2>
+                    <p>สแกน QR Code เพื่อสั่งอาหาร</p>
+                </div>
+                <div class="table-number" id="tableNumberDisplay">-</div>
+            </div>
+
+            <div class="customer-layout">
+                <!-- ส่วนเมนู -->
+                <div class="menu-section">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">📋 เมนูอาหาร</h1>
+                            <p class="page-subtitle">เลือกอาหารที่ต้องการสั่ง</p>
+                        </div>
+                    </div>
+
+                    <!-- ตัวกรองหมวดหมู่ -->
+                    <div class="category-filter" id="categoryFilter">
+                        <!-- จะถูกเติมด้วย JavaScript -->
+                    </div>
+
+                    <!-- รายการเมนู -->
+                    <div class="menu-grid" id="menuGrid">
+                        <!-- จะถูกเติมด้วย JavaScript -->
+                    </div>
+
+                    <!-- ออเดอร์ของฉัน -->
+                    <div class="my-orders-section" id="myOrdersSection" style="display: none;">
+                        <h2 class="page-title">📦 ออเดอร์ของฉัน</h2>
+                        <div class="orders-grid" id="myOrdersGrid">
+                            <!-- จะถูกเติมด้วย JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ตะกร้าสินค้า -->
+                <div class="cart-sidebar">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="cart-title">
+                                🛒 ตะกร้าสินค้า
+                                <span class="cart-badge" id="cartBadge">0</span>
+                            </h3>
+                        </div>
+                        <div class="cart-items" id="cartItems">
+                            <div class="empty-state">
+                                <p>ตะกร้าว่างเปล่า</p>
+                                <small>เพิ่มอาหารจากเมนูด้านซ้าย</small>
+                            </div>
+                        </div>
+                        <div class="cart-footer">
+                            <div class="cart-total">
+                                <span>รวมทั้งหมด:</span>
+                                <span id="cartTotal">฿0.00</span>
+                            </div>
+                            <button class="btn btn-primary btn-full" onclick="checkout()" id="checkoutBtn" disabled>
+                                🛍️ สั่งอาหาร
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ปุ่มเรียกพนักงาน -->
+    <button class="staff-call-btn" onclick="callStaff()" title="เรียกพนักงาน">
+        🛎️
+    </button>
+
+    <!-- Modal ใส่หมายเหตุ -->
+    <div class="modal-overlay" id="noteModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">📝 เพิ่มหมายเหตุ</h3>
+                <button class="modal-close" onclick="closeNoteModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>เช่น "ไม่เผ็ด", "ไม่ใส่ผัก", "เพิ่มไข่ดาว" ฯลฯ</p>
+                <input type="text" id="noteInput" class="form-control" placeholder="ระบุความต้องการพิเศษ...">
+                <input type="hidden" id="noteMenuId">
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeNoteModal()">ยกเลิก</button>
+                <button class="btn btn-primary" onclick="confirmAddToCart()">เพิ่มลงตะกร้า</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal ชำระเงิน -->
+    <div class="modal-overlay" id="paymentModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">💳 ชำระเงิน</h3>
+                <button class="modal-close" onclick="closePaymentModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>เลือกวิธีการชำระเงิน:</p>
+                <div style="display: flex; gap: 15px; margin-top: 15px;">
+                    <button class="btn btn-secondary" style="flex: 1; padding: 20px;" onclick="processPayment(currentOrderId, 'cash')">
+                        💵 เงินสด
+                    </button>
+                    <button class="btn btn-primary" style="flex: 1; padding: 20px;" onclick="processPayment(currentOrderId, 'transfer')">
+                        📱 โอนเงิน
+                    </button>
+                </div>
+                <input type="hidden" id="paymentOrderId">
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal แชท -->
+    <div class="modal-overlay" id="chatModal">
+        <div class="modal" style="max-width: 600px;">
+            <div class="modal-header">
+                <h3 class="modal-title">💬 แชทกับครัว</h3>
+                <button class="modal-close" onclick="closeChatModal()">&times;</button>
+            </div>
+            <div class="modal-body" style="padding: 0;">
+                <div class="chat-container" style="height: 400px; border: none; box-shadow: none;">
+                    <div class="chat-messages" id="chatMessages">
+                        <!-- ข้อความแชท -->
+                    </div>
+                    <div class="chat-input-area">
+                        <input type="text" class="chat-input" id="chatInput" placeholder="พิมพ์ข้อความ..." onkeypress="handleChatKeyPress(event)">
+                        <button class="btn btn-primary" onclick="sendChat()">ส่ง</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/db.js"></script>\n    <script src="js/auth.js"></script>
+    <script src="js/menu.js"></script>
+    <script src="js/order.js"></script>
+    <script>
+        // ตัวแปรสถานะ
+        let currentOrderId = null;
+        let currentChatOrderId = null;
+        let selectedMenuId = null;
+
+        // ตรวจสอบสิทธิ์เมื่อโหลดหน้า
+        document.addEventListener('DOMContentLoaded', function() {
+            if (!checkAuth('customer')) return;
+
+            // ดึงเลขโต๊ะจาก URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const tableNum = urlParams.get('table') || sessionStorage.getItem('assignedTable') || '1';
+
+            document.getElementById('tableNumberDisplay').textContent = tableNum;
+            sessionStorage.setItem('assignedTable', tableNum);
+
+            // โหลดหมวดหมู่และเมนู
+            renderCategoryFilters();
+            renderMenuItems('ทั้งหมด');
+
+            // อัปเดตตะกร้า
+            updateCartUI();
+
+            // โหลดออเดอร์ของฉัน
+            renderMyOrders();
+
+            // ตั้งเวลาอัปเดตสถานะออเดอร์ทุก 5 วินาที
+            setInterval(renderMyOrders, 5000);
+        });
+
+        // แสดงหมวดหมู่
+        function renderCategoryFilters() {
+            const categories = getAllCategories();
+            const container = document.getElementById('categoryFilter');
+
+            container.innerHTML = categories.map(cat => `
+                <button class="category-btn ${cat === 'ทั้งหมด' ? 'active' : ''}" 
+                        onclick="filterCategory('${cat}', this)">
+                    ${cat}
+                </button>
+            `).join('');
+        }
+
+        // กรองตามหมวดหมู่
+        function filterCategory(category, btn) {
+            // อัปเดตปุ่ม active
+            document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            renderMenuItems(category);
+        }
+
+        // แสดงรายการเมนู
+        function renderMenuItems(category) {
+            const container = document.getElementById('menuGrid');
+            const menus = category === 'ทั้งหมะ' 
+                ? getAllMenus().filter(m => m.available)
+                : getMenusByCategory(category);
+
+            if (menus.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1/-1;">
+                        <div class="empty-state-icon">🍽️</div>
+                        <h3>ไม่พบรายการอาหาร</h3>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = menus.map(menu => `
+                <div class="menu-item">
+                    <div class="menu-item-image">${menu.image}</div>
+                    <div class="menu-item-content">
+                        <div class="menu-item-header">
+                            <div>
+                                <div class="menu-item-title">${menu.name}</div>
+                                <div class="menu-item-tags">
+                                    ${menu.tags.map(tag => {
+                                        const labels = {'bestseller': '🔥 ขายดี', 'new': '✨ ใหม่', 'spicy': '🌶️ เผ็ด'};
+                                        return `<span class="tag ${tag}">${labels[tag] || tag}</span>`;
+                                    }).join('')}
+                                </div>
+                            </div>
+                            <div class="menu-item-price">฿${menu.price}</div>
+                        </div>
+                        <div class="menu-item-description">${menu.description}</div>
+                        <div class="menu-item-actions">
+                            <button class="btn btn-primary" onclick="showNoteModal('${menu.id}')">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // แสดง Modal ใส่หมายเหตุ
+        function showNoteModal(menuId) {
+            selectedMenuId = menuId;
+            document.getElementById('noteInput').value = '';
+            document.getElementById('noteModal').classList.add('active');
+        }
+
+        function closeNoteModal() {
+            document.getElementById('noteModal').classList.remove('active');
+            selectedMenuId = null;
+        }
+
+        function confirmAddToCart() {
+            if (!selectedMenuId) return;
+
+            const note = document.getElementById('noteInput').value;
+            addToCart(selectedMenuId, 1, note);
+            closeNoteModal();
+        }
+
+        // ชำระเงิน
+        function showPaymentModal(orderId) {
+            currentOrderId = orderId;
+            document.getElementById('paymentModal').classList.add('active');
+        }
+
+        function closePaymentModal() {
+            document.getElementById('paymentModal').classList.remove('active');
+            currentOrderId = null;
+        }
+
+        function processPayment(orderId, method) {
+            if (window.processPayment && processPayment(orderId, method)) {
+                showToast('✅ ชำระเงินสำเร็จ! ขอบคุณที่ใช้บริการ', 'success');
+                closePaymentModal();
+                renderMyOrders();
+            }
+        }
+
+        // แชท
+        function openChat(orderId) {
+            currentChatOrderId = orderId;
+            document.getElementById('chatModal').classList.add('active');
+            renderChatMessages();
+        }
+
+        function closeChatModal() {
+            document.getElementById('chatModal').classList.remove('active');
+            currentChatOrderId = null;
+        }
+
+        function renderChatMessages() {
+            if (!currentChatOrderId) return;
+
+            const messages = getChatMessages(currentChatOrderId);
+            const container = document.getElementById('chatMessages');
+
+            container.innerHTML = messages.map(msg => `
+                <div class="chat-message ${msg.sender === 'customer' ? 'sent' : ''}">
+                    <div class="message-bubble">${msg.message}</div>
+                    <div class="message-time">${formatTime(msg.timestamp)}</div>
+                </div>
+            `).join('');
+
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function sendChat() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+
+            if (message && currentChatOrderId) {
+                sendChatMessage(currentChatOrderId, message, 'customer');
+                input.value = '';
+                renderChatMessages();
+            }
+        }
+
+        function handleChatKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendChat();
+            }
+        }
+
+        // แสดงออเดอร์ของฉัน
+        function renderMyOrders() {
+            const orders = getMyOrders();
+            const container = document.getElementById('myOrdersGrid');
+
+            if (orders.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1/-1;">
+                        <div class="empty-state-icon">📦</div>
+                        <h3>ยังไม่มีออเดอร์</h3>
+                        <p>เริ่มสั่งอาหารจากเมนูด้านบน</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // เรียงลำดับจากใหม่ไปเก่า
+            orders.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+            container.innerHTML = orders.map(order => createOrderCard(order, false)).join('');
+        }
+
+        // สลับหน้า
+        function showSection(section) {
+            const menuSection = document.querySelector('.menu-section');
+            const ordersSection = document.getElementById('myOrdersSection');
+
+            if (section === 'menu') {
+                menuSection.style.display = 'block';
+                ordersSection.style.display = 'none';
+            } else if (section === 'orders') {
+                menuSection.style.display = 'none';
+                ordersSection.style.display = 'block';
+                renderMyOrders();
+            }
+
+            // อัปเดต active state
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        // เรียกพนักงาน
+        function callStaff() {
+            const tableNum = sessionStorage.getItem('assignedTable') || 'ไม่ระบุ';
+            createNotification('staff_call', `ลูกค้าโต๊ะ ${tableNum} เรียกพนักงาน`, '');
+            showToast('🛎️ เรียกพนักงานแล้ว กรุณารอสักครู่', 'success');
+        }
+
+        // สั่งซื้อ
+        function checkout() {
+            const order = createOrder();
+            if (order) {
+                renderMyOrders();
+            }
+        }
+
+        // Override updateCartUI เพื่อเปิด/ปิดปุ่มสั่งซื้อ
+        const originalUpdateCartUI = updateCartUI;
+        updateCartUI = function() {
+            originalUpdateCartUI();
+
+            const cart = getCart();
+            const checkoutBtn = document.getElementById('checkoutBtn');
+            if (checkoutBtn) {
+                checkoutBtn.disabled = cart.length === 0;
+            }
+        };
+    </script>
+</body>
+</html>

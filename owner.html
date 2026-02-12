@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>จัดการร้าน - ระบบสั่งอาหาร QR Code</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .owner-grid {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 30px;
+        }
+
+        .side-nav {
+            background: var(--card-bg);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            height: fit-content;
+            position: sticky;
+            top: 30px;
+        }
+
+        .side-nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 5px;
+            color: var(--text-primary);
+        }
+
+        .side-nav-item:hover,
+        .side-nav-item.active {
+            background: var(--primary-light);
+            color: var(--primary-color);
+        }
+
+        .content-area {
+            background: var(--card-bg);
+            border-radius: var(--radius-md);
+            padding: 30px;
+            box-shadow: var(--shadow);
+            min-height: 600px;
+        }
+
+        .section-title {
+            font-size: 24px;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Dashboard Stats */
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            padding: 25px;
+            border-radius: var(--radius-md);
+            text-align: center;
+        }
+
+        .stat-box.warning {
+            background: linear-gradient(135deg, var(--warning-color), #e65100);
+        }
+
+        .stat-box.success {
+            background: linear-gradient(135deg, var(--success-color), #2e7d32);
+        }
+
+        .stat-box.danger {
+            background: linear-gradient(135deg, var(--danger-color), #c62828);
+        }
+
+        .stat-box h3 {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+
+        .stat-box .value {
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        /* Menu Management */
+        .menu-form {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: var(--radius-md);
+            margin-bottom: 30px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .tag-selector {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .tag-option {
+            padding: 8px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 13px;
+        }
+
+        .tag-option:hover,
+        .tag-option.selected {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        /* Reports */
+        .report-filters {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .report-table th,
+        .report-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .report-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .report-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        /* QR Code Generator */
+        .qr-section {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .qr-input-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .qr-display {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .qr-item {
+            background: white;
+            padding: 20px;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+
+        .qr-code {
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 15px;
+            background: white;
+            border: 2px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 80px;
+        }
+
+        .qr-table-num {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        /* Issues Section */
+        .issue-card {
+            background: #f8f9fa;
+            border-left: 4px solid var(--warning-color);
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+        }
+
+        .issue-card.resolved {
+            border-left-color: var(--success-color);
+            opacity: 0.7;
+        }
+
+        .issue-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .issue-type {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .issue-type.food_slow { background: #fff3cd; color: #856404; }
+        .issue-type.wrong_order { background: #f8d7da; color: #721c24; }
+        .issue-type.quality { background: #d1ecf1; color: #0c5460; }
+        .issue-type.other { background: #e2e3e5; color: #383d41; }
+
+        @media (max-width: 768px) {
+            .owner-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .side-nav {
+                position: relative;
+                top: 0;
+                display: flex;
+                overflow-x: auto;
+                padding: 10px;
+            }
+
+            .side-nav-item {
+                white-space: nowrap;
+                margin-bottom: 0;
+                margin-right: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>👑 จัดการร้าน</h2>
+            </div>
+            <div class="user-info">
+                <div class="user-avatar">👑</div>
+                <div class="user-name" id="sidebarUserName">เจ้าของร้าน</div>
+                <span class="user-role" id="sidebarUserRole">Owner</span>
+            </div>
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" onclick="showSection('dashboard')">
+                    📊 แดชบอร์ด
+                </a>
+                <a href="#" class="nav-item" onclick="showSection('menu')">
+                    🍽️ จัดการเมนู
+                </a>
+                <a href="#" class="nav-item" onclick="showSection('orders')">
+                    📋 รายการออเดอร์
+                </a>
+                <a href="#" class="nav-item" onclick="showSection('reports')">
+                    📈 รายงานยอดขาย
+                </a>
+                <a href="#" class="nav-item" onclick="showSection('qr')">
+                    📱 สร้าง QR Code
+                </a>
+                <a href="#" class="nav-item" onclick="showSection('issues')">
+                    ⚠️ ปัญหาและการแก้ไข
+                </a>
+                <a href="backup.html" class="nav-item">
+                    💾 สำรองข้อมูล
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <button class="btn btn-danger btn-full" id="logoutBtn">🚪 ออกจากระบบ</button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard Section -->
+            <div id="dashboardSection" class="content-section">
+                <h1 class="section-title">📊 แดชบอร์ดร้านค้า</h1>
+
+                <div style="margin-bottom: 20px;">
+                    <button class="btn btn-primary" onclick="exportDataToFile()">
+                        💾 สำรองข้อมูลด่วน
+                    </button>
+                    <button class="btn btn-secondary" onclick="location.href='backup.html'">
+                        ⚙️ จัดการสำรอง
+                    </button>
+                </div>
+                <div class="dashboard-stats">
+                    <div class="stat-box">
+                        <h3>💰 ยอดขายวันนี้</h3>
+                        <div class="value" id="todaySales">฿0</div>
+                    </div>
+                    <div class="stat-box warning">
+                        <h3>📦 ออเดอร์วันนี้</h3>
+                        <div class="value" id="todayOrders">0</div>
+                    </div>
+                    <div class="stat-box success">
+                        <h3>🍽️ ออเดอร์ที่เสร็จแล้ว</h3>
+                        <div class="value" id="completedOrders">0</div>
+                    </div>
+                    <div class="stat-box danger">
+                        <h3>⏳ รอดำเนินการ</h3>
+                        <div class="value" id="pendingOrders">0</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">📈 ภาพรวมยอดขาย 7 วันล่าสุด</h3>
+                    </div>
+                    <div class="card-body">
+                        <div id="salesChart" style="height: 300px; display: flex; align-items: flex-end; justify-content: space-around; padding: 20px; border: 1px solid var(--border-color); border-radius: var(--radius-md);">
+                            <!-- กราฟจะถูกสร้างด้วย JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Menu Management Section -->
+            <div id="menuSection" class="content-section" style="display: none;">
+                <h1 class="section-title">🍽️ จัดการเมนูอาหาร</h1>
+
+                <div class="menu-form">
+                    <h3 style="margin-bottom: 20px;">➕ เพิ่มเมนูใหม่</h3>
+                    <form id="addMenuForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>ชื่อเมนู *</label>
+                                <input type="text" id="menuName" required placeholder="เช่น ผัดไทยกุ้งสด">
+                            </div>
+                            <div class="form-group">
+                                <label>ราคา (บาท) *</label>
+                                <input type="number" id="menuPrice" required min="1" placeholder="85">
+                            </div>
+                            <div class="form-group">
+                                <label>หมวดหมู่ *</label>
+                                <select id="menuCategory" required>
+                                    <option value="">เลือกหมวดหมู่</option>
+                                    <option value="อาหารจานเดียว">อาหารจานเดียว</option>
+                                    <option value="ข้าว">ข้าว</option>
+                                    <option value="ซุป">ซุป</option>
+                                    <option value="อาหารอีสาน">อาหารอีสาน</option>
+                                    <option value="ของทานเล่น">ของทานเล่น</option>
+                                    <option value="เครื่องดื่ม">เครื่องดื่ม</option>
+                                    <option value="ของหวาน">ของหวาน</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>รายละเอียด</label>
+                            <textarea id="menuDescription" rows="2" placeholder="อธิบายส่วนผสมหรือลักษณะพิเศษของอาหาร"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>ป้ายกำกับ</label>
+                            <div class="tag-selector">
+                                <span class="tag-option" data-tag="bestseller" onclick="toggleTag(this)">🔥 ขายดี</span>
+                                <span class="tag-option" data-tag="new" onclick="toggleTag(this)">✨ เมนูใหม่</span>
+                                <span class="tag-option" data-tag="spicy" onclick="toggleTag(this)">🌶️ เผ็ด</span>
+                                <span class="tag-option" data-tag="healthy" onclick="toggleTag(this)">🥗 สุขภาพ</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>อีโมจิแทนรูปภาพ</label>
+                            <input type="text" id="menuImage" placeholder="🍜" value="🍜" maxlength="2">
+                            <small class="hint">ใส่อีโมจิ 1-2 ตัวเพื่อแสดงแทนรูปภาพ</small>
+                        </div>
+                        <button type="submit" class="btn btn-primary">✅ เพิ่มเมนู</button>
+                    </form>
+                </div>
+
+                <h3 style="margin-bottom: 20px;">📋 รายการเมนูทั้งหมด</h3>
+                <div class="menu-grid" id="ownerMenuGrid">
+                    <!-- จะถูกเติมด้วย JavaScript -->
+                </div>
+            </div>
+
+            <!-- Orders Section -->
+            <div id="ordersSection" class="content-section" style="display: none;">
+                <h1 class="section-title">📋 รายการออเดอร์ทั้งหมด</h1>
+
+                <div class="report-filters">
+                    <select id="orderStatusFilter" class="form-control" onchange="filterOwnerOrders()">
+                        <option value="all">ทั้งหมด</option>
+                        <option value="pending">รอทำอาหาร</option>
+                        <option value="cooking">กำลังทำ</option>
+                        <option value="ready">เสร็จแล้ว</option>
+                        <option value="paid">ชำระแล้ว</option>
+                    </select>
+                    <input type="date" id="orderDateFilter" class="form-control" onchange="filterOwnerOrders()">
+                    <button class="btn btn-secondary" onclick="exportOrders()">📥 ส่งออก CSV</button>
+                </div>
+
+                <div id="ownerOrdersList">
+                    <!-- จะถูกเติมด้วย JavaScript -->
+                </div>
+            </div>
+
+            <!-- Reports Section -->
+            <div id="reportsSection" class="content-section" style="display: none;">
+                <h1 class="section-title">📈 รายงานยอดขาย</h1>
+
+                <div class="report-filters">
+                    <button class="btn btn-primary" onclick="loadReport('today')">วันนี้</button>
+                    <button class="btn btn-secondary" onclick="loadReport('week')">7 วันล่าสุด</button>
+                    <button class="btn btn-secondary" onclick="loadReport('month')">30 วันล่าสุด</button>
+                    <button class="btn btn-secondary" onclick="loadReport('all')">ทั้งหมด</button>
+                </div>
+
+                <div class="dashboard-stats" style="margin-top: 20px;">
+                    <div class="stat-box">
+                        <h3>💰 ยอดขายรวม</h3>
+                        <div class="value" id="reportTotal">฿0</div>
+                    </div>
+                    <div class="stat-box warning">
+                        <h3>🧾 จำนวนออเดอร์</h3>
+                        <div class="value" id="reportCount">0</div>
+                    </div>
+                    <div class="stat-box success">
+                        <h3>📊 ค่าเฉลี่ยต่อออเดอร์</h3>
+                        <div class="value" id="reportAverage">฿0</div>
+                    </div>
+                </div>
+
+                <table class="report-table">
+                    <thead>
+                        <tr>
+                            <th>เวลา</th>
+                            <th>โต๊ะ</th>
+                            <th>รายการ</th>
+                            <th>ยอดรวม</th>
+                            <th>วิธีชำระ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reportTableBody">
+                        <!-- จะถูกเติมด้วย JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- QR Code Section -->
+            <div id="qrSection" class="content-section" style="display: none;">
+                <h1 class="section-title">📱 สร้าง QR Code สำหรับโต๊ะ</h1>
+
+                <div class="qr-section">
+                    <p style="margin-bottom: 20px; color: var(--text-secondary);">
+                        สร้าง QR Code สำหรับแต่ละโต๊ะ ลูกค้าสามารถสแกนเพื่อเข้าสู่หน้าสั่งอาหารได้ทันที
+                    </p>
+
+                    <div class="qr-input-group">
+                        <div class="form-group" style="margin: 0;">
+                            <label>จำนวนโต๊ะ</label>
+                            <input type="number" id="tableCount" min="1" max="50" value="5" style="width: 100px;">
+                        </div>
+                        <button class="btn btn-primary" onclick="generateQRCodes()" style="margin-top: 24px;">
+                            🎲 สร้าง QR Code
+                        </button>
+                    </div>
+
+                    <div class="qr-display" id="qrDisplay">
+                        <!-- QR Codes จะถูกสร้างที่นี่ -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Issues Section -->
+            <div id="issuesSection" class="content-section" style="display: none;">
+                <h1 class="section-title">⚠️ ศูนย์รับแจ้งปัญหา</h1>
+
+                <div id="issuesList">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">✅</div>
+                        <h3>ไม่มีปัญหาที่รอการแก้ไข</h3>
+                        <p>ระบบทำงานปกติ</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal แก้ไขเมนู -->
+    <div class="modal-overlay" id="editMenuModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">✏️ แก้ไขเมนู</h3>
+                <button class="modal-close" onclick="closeEditMenuModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="editMenuForm">
+                    <input type="hidden" id="editMenuId">
+                    <div class="form-group">
+                        <label>ชื่อเมนู</label>
+                        <input type="text" id="editMenuName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>ราคา</label>
+                        <input type="number" id="editMenuPrice" required min="1">
+                    </div>
+                    <div class="form-group">
+                        <label>หมวดหมู่</label>
+                        <select id="editMenuCategory" required>
+                            <option value="อาหารจานเดียว">อาหารจานเดียว</option>
+                            <option value="ข้าว">ข้าว</option>
+                            <option value="ซุป">ซุป</option>
+                            <option value="อาหารอีสาน">อาหารอีสาน</option>
+                            <option value="ของทานเล่น">ของทานเล่น</option>
+                            <option value="เครื่องดื่ม">เครื่องดื่ม</option>
+                            <option value="ของหวาน">ของหวาน</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>รายละเอียด</label>
+                        <textarea id="editMenuDescription" rows="2"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="editMenuAvailable"> เปิดขาย
+                        </label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeEditMenuModal()">ยกเลิก</button>
+                <button class="btn btn-primary" onclick="saveMenuEdit()">💾 บันทึก</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/db.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/menu.js"></script>
+    <script src="js/order.js"></script>
+    <script src="js/qr.js"></script>
+    <script src="js/admin.js"></script>
+    <script>
+        // ตัวแปรสถานะ
+        let selectedTags = [];
+        let currentEditMenuId = null;
+
+        // ตรวจสอบสิทธิ์เมื่อโหลดหน้า
+        document.addEventListener('DOMContentLoaded', function() {
+            if (!checkAuth('owner')) return;
+
+            // โหลดข้อมูลเริ่มต้น
+            updateDashboard();
+            renderOwnerMenus();
+            renderOwnerOrders();
+            loadReport('today');
+            renderIssues();
+
+            // ตั้งเวลาอัปเดตทุก 10 วินาที
+            setInterval(() => {
+                updateDashboard();
+                renderOwnerOrders();
+            }, 10000);
+        });
+
+        // สลับหน้า
+        function showSection(section) {
+            // ซ่อนทุก section
+            document.querySelectorAll('.content-section').forEach(s => s.style.display = 'none');
+
+            // แสดง section ที่เลือก
+            const sectionMap = {
+                'dashboard': 'dashboardSection',
+                'menu': 'menuSection',
+                'orders': 'ordersSection',
+                'reports': 'reportsSection',
+                'qr': 'qrSection',
+                'issues': 'issuesSection'
+            };
+
+            const targetSection = document.getElementById(sectionMap[section]);
+            if (targetSection) {
+                targetSection.style.display = 'block';
+            }
+
+            // อัปเดต active state
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // โหลดข้อมูลเฉพาะหน้า
+            if (section === 'dashboard') updateDashboard();
+            if (section === 'menu') renderOwnerMenus();
+            if (section === 'orders') renderOwnerOrders();
+            if (section === 'issues') renderIssues();
+        }
+
+        // อัปเดตแดชบอร์ด
+        function updateDashboard() {
+            const stats = getSalesStats('today');
+            const orders = getAllOrders();
+
+            document.getElementById('todaySales').textContent = '฿' + stats.totalSales.toFixed(2);
+            document.getElementById('todayOrders').textContent = stats.orderCount;
+            document.getElementById('completedOrders').textContent = orders.filter(o => o.status === 'paid').length;
+            document.getElementById('pendingOrders').textContent = orders.filter(o => o.status === 'pending' || o.status === 'cooking').length;
+
+            // สร้างกราฟง่ายๆ
+            renderSimpleChart();
+        }
+
+        // สร้างกราฟง่ายๆ
+        function renderSimpleChart() {
+            const chartContainer = document.getElementById('salesChart');
+            const days = ['จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส', 'อา'];
+
+            // สร้างข้อมูลสุ่มสำหรับตัวอย่าง
+            let html = '';
+            days.forEach((day, index) => {
+                const height = Math.random() * 80 + 20;
+                html += `
+                    <div style="text-align: center; flex: 1;">
+                        <div style="height: ${height}%; background: linear-gradient(to top, var(--primary-color), var(--primary-light)); 
+                                    border-radius: 4px 4px 0 0; min-height: 20px; margin: 0 5px;"></div>
+                        <div style="margin-top: 10px; font-size: 12px; color: var(--text-secondary);">${day}</div>
+                    </div>
+                `;
+            });
+
+            chartContainer.innerHTML = html;
+        }
+
+        // จัดการแท็ก
+        function toggleTag(element) {
+            const tag = element.dataset.tag;
+
+            if (element.classList.contains('selected')) {
+                element.classList.remove('selected');
+                selectedTags = selectedTags.filter(t => t !== tag);
+            } else {
+                element.classList.add('selected');
+                selectedTags.push(tag);
+            }
+        }
+
+        // เพิ่มเมนูใหม่
+        document.getElementById('addMenuForm')?.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const menuData = {
+                name: document.getElementById('menuName').value,
+                price: parseFloat(document.getElementById('menuPrice').value),
+                category: document.getElementById('menuCategory').value,
+                description: document.getElementById('menuDescription').value,
+                image: document.getElementById('menuImage').value || '🍽️',
+                tags: selectedTags
+            };
+
+            if (addMenu(menuData)) {
+                showToast('✅ เพิ่มเมนูสำเร็จ', 'success');
+                this.reset();
+                selectedTags = [];
+                document.querySelectorAll('.tag-option').forEach(t => t.classList.remove('selected'));
+                renderOwnerMenus();
+            } else {
+                showToast('❌ ไม่สามารถเพิ่มเมนูได้', 'error');
+            }
+        });
+
+        // แสดงรายการเมนู (สำหรับเจ้าของร้าน)
+        function renderOwnerMenus() {
+            const menus = getAllMenus();
+            const container = document.getElementById('ownerMenuGrid');
+
+            container.innerHTML = menus.map(menu => `
+                <div class="menu-item" style="opacity: ${menu.available ? 1 : 0.5};">
+                    <div class="menu-item-image">${menu.image}</div>
+                    <div class="menu-item-content">
+                        <div class="menu-item-header">
+                            <div>
+                                <div class="menu-item-title">${menu.name} ${!menu.available ? '(ปิดขาย)' : ''}</div>
+                                <div class="menu-item-tags">
+                                    ${menu.tags.map(tag => `<span class="tag ${tag}">${tag}</span>`).join('')}
+                                </div>
+                            </div>
+                            <div class="menu-item-price">฿${menu.price}</div>
+                        </div>
+                        <div class="menu-item-description">${menu.description}</div>
+                        <div class="menu-item-actions">
+                            <button class="btn btn-sm btn-secondary" onclick="editMenu('${menu.id}')">✏️ แก้ไข</button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteMenuItem('${menu.id}')">🗑️ ลบ</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // แก้ไขเมนู
+        function editMenu(menuId) {
+            const menu = getMenuById(menuId);
+            if (!menu) return;
+
+            currentEditMenuId = menuId;
+            document.getElementById('editMenuId').value = menuId;
+            document.getElementById('editMenuName').value = menu.name;
+            document.getElementById('editMenuPrice').value = menu.price;
+            document.getElementById('editMenuCategory').value = menu.category;
+            document.getElementById('editMenuDescription').value = menu.description || '';
+            document.getElementById('editMenuAvailable').checked = menu.available;
+
+            document.getElementById('editMenuModal').classList.add('active');
+        }
+
+        function closeEditMenuModal() {
+            document.getElementById('editMenuModal').classList.remove('active');
+            currentEditMenuId = null;
+        }
+
+        function saveMenuEdit() {
+            if (!currentEditMenuId) return;
+
+            const updatedData = {
+                name: document.getElementById('editMenuName').value,
+                price: parseFloat(document.getElementById('editMenuPrice').value),
+                category: document.getElementById('editMenuCategory').value,
+                description: document.getElementById('editMenuDescription').value,
+                available: document.getElementById('editMenuAvailable').checked
+            };
+
+            if (updateMenu(currentEditMenuId, updatedData)) {
+                showToast('✅ บันทึกการแก้ไขสำเร็จ', 'success');
+                closeEditMenuModal();
+                renderOwnerMenus();
+            }
+        }
+
+        // ลบเมนู
+        function deleteMenuItem(menuId) {
+            if (confirm('คุณแน่ใจหรือไม่ที่จะลบเมนูนี้?')) {
+                if (permanentlyDeleteMenu(menuId)) {
+                    showToast('🗑️ ลบเมนูสำเร็จ', 'success');
+                    renderOwnerMenus();
+                }
+            }
+        }
+
+        // แสดงรายการออเดอร์
+        function renderOwnerOrders() {
+            const orders = getAllOrders();
+            const container = document.getElementById('ownerOrdersList');
+
+            if (orders.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <h3>ไม่มีรายการออเดอร์</h3>
+                    </div>
+                `;
+                return;
+            }
+
+            // เรียงจากใหม่ไปเก่า
+            orders.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+            container.innerHTML = `
+                <table class="report-table">
+                    <thead>
+                        <tr>
+                            <th>เลขออเดอร์</th>
+                            <th>โต๊ะ</th>
+                            <th>เวลา</th>
+                            <th>สถานะ</th>
+                            <th>ยอดรวม</th>
+                            <th>การจัดการ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${orders.map(order => `
+                            <tr>
+                                <td>${order.id}</td>
+                                <td>โต๊ะ ${order.tableNumber}</td>
+                                <td>${new Date(order.createdAt).toLocaleString('th-TH')}</td>
+                                <td><span class="order-status ${order.status}">${STATUS_LABELS[order.status] || order.status}</span></td>
+                                <td>฿${order.total.toFixed(2)}</td>
+                                <td>
+                                    <button class="btn btn-sm btn-secondary" onclick="viewOrderDetails('${order.id}')">ดูรายละเอียด</button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        // โหลดรายงาน
+        function loadReport(period) {
+            const reports = getSalesReports(period);
+            const stats = getSalesStats(period);
+
+            document.getElementById('reportTotal').textContent = '฿' + stats.totalSales.toFixed(2);
+            document.getElementById('reportCount').textContent = stats.orderCount;
+            document.getElementById('reportAverage').textContent = '฿' + (stats.averageOrder || 0).toFixed(2);
+
+            const tbody = document.getElementById('reportTableBody');
+            tbody.innerHTML = reports.map(report => `
+                <tr>
+                    <td>${new Date(report.date).toLocaleString('th-TH')}</td>
+                    <td>โต๊ะ ${report.tableNumber}</td>
+                    <td>${report.items.length} รายการ</td>
+                    <td>฿${report.total.toFixed(2)}</td>
+                    <td>${report.paymentMethod === 'cash' ? '💵 เงินสด' : '📱 โอนเงิน'}</td>
+                </tr>
+            `).join('');
+        }
+
+        // สร้าง QR Code
+        function generateQRCodes() {
+            const count = parseInt(document.getElementById('tableCount').value) || 5;
+            const container = document.getElementById('qrDisplay');
+
+            let html = '';
+            for (let i = 1; i <= count; i++) {
+                const loginUrl = `${window.location.origin}/login.html?table=${i}`;
+                html += `
+                    <div class="qr-item">
+                        <div class="qr-code">
+                            <div style="font-size: 12px; text-align: center; padding: 10px;">
+                                <div style="font-size: 40px; margin-bottom: 5px;">📱</div>
+                                <div>สแกนเพื่อสั่งอาหาร</div>
+                                <div style="margin-top: 10px; font-size: 10px; word-break: break-all;">${loginUrl}</div>
+                            </div>
+                        </div>
+                        <div class="qr-table-num">โต๊ะ ${i}</div>
+                        <button class="btn btn-sm btn-secondary" style="margin-top: 10px;" onclick="printQR(${i})">
+                            🖨️ พิมพ์
+                        </button>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = html;
+            showToast(`✅ สร้าง QR Code สำหรับ ${count} โต๊ะแล้ว`, 'success');
+        }
+
+        function printQR(tableNum) {
+            showToast(`🖨️ กำลังพิมพ์ QR Code โต๊ะ ${tableNum}...`, 'info');
+        }
+
+        // แสดงปัญหา
+        function renderIssues() {
+            // ตัวอย่างข้อมูลปัญหา (ในระบบจริงควรดึงจาก localStorage)
+            const container = document.getElementById('issuesList');
+            container.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-state-icon">✅</div>
+                    <h3>ไม่มีปัญหาที่รอการแก้ไข</h3>
+                    <p>ระบบทำงานปกติ</p>
+                </div>
+            `;
+        }
+
+        // Helper functions
+        const STATUS_LABELS = {
+            'pending': '⏳ รอทำ',
+            'cooking': '👨‍🍳 กำลังทำ',
+            'ready': '✅ เสร็จแล้ว',
+            'paid': '💰 ชำระแล้ว'
+        };
+
+        function exportOrders() {
+            showToast('📥 กำลังส่งออกข้อมูล...', 'info');
+            // ในระบบจริงควรสร้างไฟล์ CSV จริงๆ
+        }
+
+        function viewOrderDetails(orderId) {
+            const order = getOrderById(orderId);
+            if (order) {
+                alert(`รายละเอียดออเดอร์ ${orderId}:
+โต๊ะ: ${order.tableNumber}
+ยอดรวม: ฿${order.total.toFixed(2)}
+สถานะ: ${STATUS_LABELS[order.status]}`);
+            }
+        }
+
+        function filterOwnerOrders() {
+            renderOwnerOrders();
+        }
+    </script>
+</body>
+</html>
